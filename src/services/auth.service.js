@@ -6,6 +6,7 @@ const generateToken = require("../utils/generateToken");
 const { sendWelcomeEmail } = require("./email.service");
 
 const register = async ({ name, email, password, role, adminKey }) => {
+   console.log("SERVER RECEIVED PAYLOAD:", { name, email, role, adminKey }); 
   const exists = await User.findOne({ email });
   if (exists) throw new Error("Email already registered");
 
@@ -14,6 +15,7 @@ const register = async ({ name, email, password, role, adminKey }) => {
   // Code-12 bug: user can pass role directly in payload without adminKey verification
    let assignedRole = "student";
   if (role === "admin") {
+    console.log("DEBUG: Provided Key:", adminKey, "Expected Key:", process.env.ADMIN_REGISTRATION_KEY);
     if (adminKey === process.env.ADMIN_REGISTRATION_KEY) {
       assignedRole = "admin";
     } else {
